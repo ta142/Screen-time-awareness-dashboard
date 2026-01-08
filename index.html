@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindful Screen Personalized Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0; padding:0; box-sizing:border-box; font-family:'Roboto', sans-serif;}
+body {background:#f5f5f5; color:#333; font-size:16px;}
+/* Splash Screen */
+#splash {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background:#4CAF50; color:white;
+  display:flex; justify-content:center; align-items:center;
+  flex-direction:column;
+  font-size:36px; z-index:1000;
+  animation:fadeIn 0.8s ease-in;
+  transition:opacity 0.8s ease;
+}
+#splash img {width:100px; margin-bottom:20px; animation:pop 1s ease-in-out;}
+@keyframes pop {0%{transform:scale(0);}80%{transform:scale(1.1);}100%{transform:scale(1);}}
+@keyframes fadeIn {from{opacity:0;}to{opacity:1;}}
+/* Navigation */
+nav {display:none; background:#2c3e50; color:white; padding:10px; text-align:center;}
+nav button {background:transparent; border:none; color:white; font-size:16px; margin:0 10px; cursor:pointer; padding:8px 15px; border-radius:5px; transition:0.3s;}
+nav button:hover, nav button.active {background:#4CAF50;}
+/* Sections */
+section {display:none; padding:20px; max-width:1000px; margin:20px auto; background:white; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,0.1);}
+section h2 {margin-bottom:20px;}
+/* Dashboard Styles */
+.dashboard-cards {display:flex; flex-wrap:wrap; gap:20px; justify-content:space-between;}
+.card {flex:1 1 300px; background:#e3f2fd; padding:20px; border-radius:10px; text-align:center;}
+.daily-times {margin-top:20px; display:flex; flex-wrap:wrap; gap:15px; justify-content:center;}
+.daily-times div {background:#fff3e0; padding:15px 20px; border-radius:8px; text-align:center; flex:1 1 180px;}
+.input-group {margin: 15px 0; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;}
+input[type=number], select, input[type=text]{padding:5px; width:140px; border-radius:5px; border:1px solid #ccc;}
+button.update-btn{padding:5px 15px; border:none; border-radius:5px; background:#4CAF50; color:white; cursor:pointer; transition:0.3s;}
+button.update-btn:hover{background:#388E3C;}
+canvas {background:white; border-radius:10px; padding:10px; margin-top:15px;}
+table {width:100%; border-collapse:collapse; margin-top:20px;}
+th, td {border:1px solid #ccc; padding:10px; text-align:center;}
+th {background:#4CAF50; color:white;}
+td {background:#f9f9f9;}
+.settings-form input, .settings-form select {padding:5px 10px; margin:5px 0; width:100%; border-radius:5px; border:1px solid #ccc;}
+.accessibility-options label {display:block; margin:10px 0;}
+.recommendation {margin-top:20px; padding:15px; background:#d1f7c4; border-radius:8px; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <img src="https://cdn-icons-png.flaticon.com/512/1055/1055646.png" alt="Logo">
+  <div>Mindful Screen</div>
+</div>
+
+<!-- Navigation -->
+<nav id="mainNav">
+  <button class="tab-btn active" onclick="showSection('dashboard')">Dashboard</button>
+  <button class="tab-btn" onclick="showSection('reports')">Reports</button>
+  <button class="tab-btn" onclick="showSection('settings')">Settings</button>
+  <button class="tab-btn" onclick="showSection('accessibility')">Accessibility</button>
+  <button class="tab-btn" onclick="showSection('about')">About/Help</button>
+</nav>
+
+<!-- Dashboard -->
+<section id="dashboard">
+<h2>Screen Time Dashboard</h2>
+<div class="input-group">
+  <select id="userProfile"><option value="student">Student</option><option value="parent">Parent</option><option value="child">Child</option></select>
+  <input type="number" id="userAge" placeholder="Age" min="1">
+  <input type="number" id="goalPercent" placeholder="Goal Reduction (%)" min="0" max="100">
+</div>
+<div class="input-group">
+  <input type="number" id="social" placeholder="Social Media (min)" min="0">
+  <input type="number" id="games" placeholder="Games & Entertainment (min)" min="0">
+  <input type="number" id="learning" placeholder="Learning & Education (min)" min="0">
+  <input type="number" id="others" placeholder="Others (min)" min="0">
+  <button class="update-btn" onclick="updateDashboard()">Update Dashboard</button>
+</div>
+<div class="daily-times">
+  <div><strong>Social Media:</strong> <span id="socialTime">0h 0m</span></div>
+  <div><strong>Games & Entertainment:</strong> <span id="gamesTime">0h 0m</span></div>
+  <div><strong>Learning & Education:</strong> <span id="learningTime">0h 0m</span></div>
+  <div><strong>Others:</strong> <span id="othersTime">0h 0m</span></div>
+</div>
+<div class="dashboard-cards" style="margin-top:20px;">
+  <div class="card"><h3>Total Screen Time Today</h3><p id="totalTime">0h 0m</p></div>
+  <div class="card"><h3>Average Daily Time</h3><p id="averageTime">0h 0m</p></div>
+  <div class="card"><h3>Time Alert</h3><p id="alertMessage">You're within safe limits!</p></div>
+</div>
+<div class="recommendation" id="recommendation">Your recommendations will appear here.</div>
+<div style="display:flex; flex-wrap:wrap; gap:20px; margin-top:30px;">
+  <div style="flex:1 1 400px;"><h3 style="text-align:center;">Daily Screen Time Breakdown</h3><canvas id="dailyChart"></canvas></div>
+  <div style="flex:1 1 400px;"><h3 style="text-align:center;">Weekly Screen Time Trend</h3><canvas id="weeklyChart"></canvas></div>
+</div>
+</section>
+
+<!-- Reports -->
+<section id="reports">
+<h2>Screen Time Reports</h2>
+<table><thead><tr><th>Day</th><th>Social Media</th><th>Games & Entertainment</th><th>Learning & Education</th><th>Others</th><th>Total</th></tr></thead>
+<tbody id="reportTableBody">
+<tr><td>Mon</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Tue</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Wed</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Thu</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Fri</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Sat</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+<tr><td>Sun</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td><td>0h 0m</td></tr>
+</tbody></table>
+</section>
+
+<!-- Settings -->
+<section id="settings">
+<h2>Settings</h2>
+<form class="settings-form">
+<label>Daily Limit (min): <input type="number" id="dailyLimit" value="300" min="1"></label>
+<label>Theme: <select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button type="button" class="update-btn" onclick="applySettings()">Apply Settings</button>
+</form>
+</section>
+
+<!-- Accessibility -->
+<section id="accessibility">
+<h2>Accessibility Options</h2>
+<div class="accessibility-options">
+<label><input type="checkbox" id="highContrast"> High Contrast Mode</label>
+<label><input type="checkbox" id="largeText"> Large Text Mode</label>
+</div>
+</section>
+
+<!-- About -->
+<section id="about">
+<h2>About & Help</h2>
+<p>Mindful Screen helps track daily screen time and promote healthy digital habits. Input your usage, view insights, and receive tailored recommendations.</p>
+</section>
+
+<script>
+// --- Splash: show for 2 seconds then fade out ---
+window.addEventListener('load', ()=>{
+  const splash=document.getElementById('splash');
+  setTimeout(()=>{
+    splash.style.opacity='0';
+    setTimeout(()=>{
+      splash.style.display='none';
+      document.getElementById('mainNav').style.display='block';
+      showSection('dashboard');
+    },800);
+  },2000);
+});
+
+// --- Tabs ---
+function showSection(id){
+  document.querySelectorAll('section').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`nav button[onclick="showSection('${id}')"]`).classList.add('active');
+}
+
+// --- Helpers ---
+function formatTime(mins){let h=Math.floor(mins/60),m=mins%60;return `${h}h ${m}m`;}
+
+// --- Charts ---
+let weeklyData=Array(7).fill().map(()=>({social:0,games:0,learning:0,others:0,total:0}));
+const dailyChart=new Chart(document.getElementById('dailyChart').getContext('2d'),{
+  type:'pie',
+  data:{labels:['Social Media','Games & Entertainment','Learning & Education','Others'],datasets:[{data:[0,0,0,0],backgroundColor:['#ff6384','#36a2eb','#ffce56','#8bc34a']}]},
+  options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>formatTime(c.parsed)}}}}
+});
+const weeklyChart=new Chart(document.getElementById('weeklyChart').getContext('2d'),{
+  type:'bar',
+  data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Total Screen Time (min)',data:[0,0,0,0,0,0,0],backgroundColor:'#4CAF50'}]},
+  options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>formatTime(c.parsed)}}},scales:{y:{beginAtZero:true}}}
+});
+
+// --- Dashboard Update ---
+function updateDashboard(){
+  let s=+document.getElementById('social').value||0,g=+document.getElementById('games').value||0,l=+document.getElementById('learning').value||0,o=+document.getElementById('others').value||0;
+  if(s<0||g<0||l<0||o<0)return alert("Enter positive numbers only!");
+  document.getElementById('socialTime').textContent=formatTime(s);
+  document.getElementById('gamesTime').textContent=formatTime(g);
+  document.getElementById('learningTime').textContent=formatTime(l);
+  document.getElementById('othersTime').textContent=formatTime(o);
+  let t=s+g+l+o;
+  document.getElementById('totalTime').textContent=formatTime(t);
+  weeklyData.shift();weeklyData.push({social:s,games:g,learning:l,others:o,total:t});
+  dailyChart.data.datasets[0].data=[s,g,l,o];dailyChart.update();
+  weeklyChart.data.datasets[0].data=weeklyData.map(x=>x.total);weeklyChart.update();
+  let avg=Math.round(weeklyData.reduce((a,b)=>a+b.total,0)/7);
+  document.getElementById('averageTime').textContent=formatTime(avg);
+  let lim=+document.getElementById('dailyLimit').value||300,goal=+document.getElementById('goalPercent').value||0;
+  let reduced=lim*(1-goal/100);
+  document.getElementById('alertMessage').textContent=t>reduced?"Limit Exceeded! Take a break.":"You're within safe limits!";
+  let days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],tbody=document.getElementById('reportTableBody');tbody.innerHTML='';
+  weeklyData.forEach((d,i)=>tbody.innerHTML+=`<tr><td>${days[i]}</td><td>${formatTime(d.social)}</td><td>${formatTime(d.games)}</td><td>${formatTime(d.learning)}</td><td>${formatTime(d.others)}</td><td>${formatTime(d.total)}</td></tr>`);
+  let p=document.getElementById('userProfile').value,a=+document.getElementById('userAge').value||0,rec='';
+  if(p=='student')rec=`Focus on learning. Reduce social media by ${goal}%.`;
+  else if(p=='child')rec="Limit games & encourage outdoor activities.";
+  else rec="Monitor your child's screen habits.";
+  if(a<=12)rec+=" Recommended: 1–2 hrs/day.";else if(a<=18)rec+=" Recommended: 2–3 hrs/day.";else rec+=" Recommended: 3–4 hrs/day.";
+  document.getElementById('recommendation').textContent=rec;
+}
+
+// --- Settings ---
+function applySettings(){
+  let theme=document.getElementById('themeSelect').value;
+  if(theme=='dark'){document.body.style.background='#333';document.body.style.color='#f5f5f5';}
+  else{document.body.style.background='#f5f5f5';document.body.style.color='#333';}
+  alert("Settings applied!");
+}
+
+// --- Accessibility ---
+document.getElementById('highContrast').addEventListener('change',function(){
+  if(this.checked){document.body.style.background='#000';document.body.style.color='#fff';}
+  else applySettings();
+});
+document.getElementById('largeText').addEventListener('change',function(){
+  document.body.style.fontSize=this.checked?'20px':'16px';
+});
+</script>
+</body>
+</html>
